@@ -2,8 +2,8 @@
   "_id": 66,
   "name": "PickupOverrides",
   "modversion": "1.0.10",
-  "gameversion": "2026.3.0",
-  "loaderversion": "v0.6.1",
+  "gameversion": "2026.4.0",
+  "loaderversion": "v0.7.3",
   "modtype": "Mod",
   "author": "kafeijao",
   "description": "Allows to override a few settings for all the pickups in the scene.\n\n__**Auto-Hold**__ whether the pickups will stick to your hand or not, to drop a Auto-Held pickup you need to squeeze the right grip and pull the thumbstick back (both on the **right** controller even if the pickup is held on the left controller)\n\n__**Throw Force Multiplier**__ value of the force to be multiplied when throwing pickups.\n\nCheck [README.md](https://github.com/kafeijao/Kafe_CVR_Mods/tree/master/PickupOverrides) for more in-depth info.\n\n",
@@ -18,7 +18,7 @@
     "settings"
   ],
   "requirements": [],
-  "downloadlink": "https://github.com/kafeijao/Kafe_CVR_Mods/releases/download/r83/PickupOverrides.dll",
+  "downloadlink": "https://github.com/kafeijao/Kafe_CVR_Mods/releases/download/r84/PickupOverrides.dll",
   "sourcelink": "https://github.com/kafeijao/Kafe_CVR_Mods/tree/master/PickupOverrides",
   "changelog": "- Fixed for 2026.3.0 (GS2)",
   "embedcolor": "16C60C"

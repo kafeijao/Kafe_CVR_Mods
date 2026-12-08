@@ -1,7 +1,7 @@
 ﻿using ABI_RC.Core;
 using ABI_RC.Core.Player;
 using ABI_RC.Core.Savior;
-using ABI_RC.Core.Util.AssetFiltering;
+using ABI_RC.Core.Util.ContentFiltering;
 using ABI_RC.Systems.GameEventSystem;
 using ABI_RC.Systems.SyncedObjects;
 using ABI.CCK.Components;
@@ -38,7 +38,7 @@ public class NavMeshFollower : MelonMod
             MelonLogger.Msg($"Adding {nameof(NavMeshFollower)} components to the whitelist");
 
             // Add our CCK script because duh
-            SharedFilter.SpawnableWhitelist.Add(typeof(FollowerInfo));
+            ContentProfiles.Allow(typeof(FollowerInfo), AllowedIn.Props);
         });
 
         // Check if it is in debug mode

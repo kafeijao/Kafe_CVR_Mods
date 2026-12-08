@@ -1,10 +1,9 @@
 ﻿using System.Security.Cryptography;
-using ABI_RC.Core.Util.AssetFiltering;
+using ABI_RC.Core.Util.ContentFiltering;
 using ABI_RC.Systems.Camera;
 using ABI_RC.Systems.GameEventSystem;
 using ABI_RC.Systems.InputManagement;
 using HarmonyLib;
-using Kafe.CVRSuperMario64.Properties;
 using MelonLoader;
 using UnityEngine;
 
@@ -124,26 +123,21 @@ public class CVRSuperMario64 : MelonMod {
 
             MelonLogger.Msg($"Adding {nameof(CVRSuperMario64)} components to the whitelist");
 
-            // Add our CCK component to the avatar whitelist
-            var avatarWhitelist = SharedFilter.AvatarWhitelist;
-            avatarWhitelist.Add(typeof(CVRSM64ColliderDynamic));
+            // Dynamic colliders are the only CCK component allowed on avatars
+            ContentProfiles.Allow(typeof(CVRSM64ColliderDynamic), AllowedIn.AllContent);
 
-            HashSet<Type> allTypes = new HashSet<Type>
+            HashSet<Type> propAndWorldTypes = new HashSet<Type>
             {
                 typeof(CVRSM64Mario),
                 typeof(CVRSM64Interactable),
                 typeof(CVRSM64LevelModifier),
                 typeof(CVRSM64ColliderStatic),
-                typeof(CVRSM64ColliderDynamic),
                 typeof(CVRSM64InteractableParticles),
                 typeof(CVRSM64Teleporter),
             };
 
-            // Add our CCK component to the prop whitelist
-            SharedFilter.SpawnableWhitelist.UnionWith(allTypes);
-
-            // Add our CCK component to the worlds whitelist
-            WorldFilter.Whitelist[nameof(CVRSuperMario64)] = allTypes;
+            // Add our CCK components to the prop and worlds whitelist
+            foreach (var type in propAndWorldTypes) ContentProfiles.Allow(type, AllowedIn.Props | AllowedIn.Worlds);
         });
 
         #if DEBUG

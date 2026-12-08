@@ -2,8 +2,8 @@
   "_id": -1,
   "name": "RetroCVR",
   "modversion": "0.0.2",
-  "gameversion": "2023r173",
-  "loaderversion": "v0.6.1",
+  "gameversion": "2026.4.0",
+  "loaderversion": "v0.7.3",
   "modtype": "Mod",
   "author": "kafeijao",
   "description": "Adds LibRetro to CVR.\n\nCheck [README.md](https://github.com/kafeijao/Kafe_CVR_Mods/tree/master/RetroCVR) for more in-depth info.\n\n",
@@ -15,7 +15,7 @@
     "emulation"
   ],
   "requirements": [],
-  "downloadlink": "https://github.com/kafeijao/Kafe_CVR_Mods/releases/download/r62/RetroCVR.dll",
+  "downloadlink": "https://github.com/kafeijao/Kafe_CVR_Mods/releases/download/r84/RetroCVR.dll",
   "sourcelink": "https://github.com/kafeijao/Kafe_CVR_Mods/tree/master/RetroCVR",
   "changelog": "- Fixed for 2024r176",
   "embedcolor": "16C60C"

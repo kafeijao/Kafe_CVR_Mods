@@ -275,7 +275,7 @@ public static class Config {
     private class HarmonyPatches {
 
         [HarmonyPostfix]
-        [HarmonyPatch(typeof(CVRWorld), nameof(CVRWorld.Start))]
+        [HarmonyPatch(typeof(CVRWorld), nameof(CVRWorld.Awake))]
         private static void After_CVRWorld_Awake() {
             var worldId = Instances.CurrentWorldId;
             if (_config.WorldConfigs.ContainsKey(worldId)) return;

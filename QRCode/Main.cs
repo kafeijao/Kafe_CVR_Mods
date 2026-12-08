@@ -1,5 +1,4 @@
-﻿using ABI_RC.Core.Util.AssetFiltering;
-using ABI_RC.Systems.Camera;
+﻿using ABI_RC.Systems.Camera;
 using ABI_RC.Systems.GameEventSystem;
 using HarmonyLib;
 using Kafe.QRCode.ResultHandlers;

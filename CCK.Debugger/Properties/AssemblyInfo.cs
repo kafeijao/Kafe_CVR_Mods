@@ -20,7 +20,6 @@ using MelonLoader;
 [assembly: MelonGame(null, "ChilloutVR")]
 [assembly: MelonPlatform(MelonPlatformAttribute.CompatiblePlatforms.WINDOWS_X64)]
 [assembly: MelonPlatformDomain(MelonPlatformDomainAttribute.CompatibleDomains.MONO)]
-[assembly: VerifyLoaderVersion(0, 6, 1, true)]
 [assembly: MelonColor(255, 0, 255, 0)]
 [assembly: MelonAuthorColor(255, 119, 77, 79)]
 [assembly: MelonAdditionalCredits(AssemblyInfoParams.AstroDoge)]
@@ -28,7 +27,7 @@ using MelonLoader;
 namespace Kafe.CCK.Debugger.Properties;
 internal static class AssemblyInfoParams
 {
-    public const string Version = "2.1.0";
+    public const string Version = "2.1.1";
     public const string Author = "kafeijao";
     public const string AstroDoge = "AstroDoge";
     public const string Name = "CCK.Debugger";

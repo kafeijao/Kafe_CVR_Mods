@@ -38,7 +38,7 @@ internal class NavMeshTools : MelonMod {
             }
         });
 
-        CVRGameEventSystem.World.OnLoad.AddListener(_ => {
+        CVRGameEventSystem.World.OnWorldLoad.AddListener((_, _) => {
 
             _currentWorldNavMeshAgentsBaked.Clear();
             _currentWorldNavMeshAgentsBaking.Clear();

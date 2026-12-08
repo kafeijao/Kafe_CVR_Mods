@@ -1,4 +1,5 @@
 ﻿using ABI_RC.Core;
+using ABI_RC.Systems.ContentLoading;
 using ABI_RC.Systems.GameEventSystem;
 using MelonLoader;
 using Newtonsoft.Json;
@@ -80,7 +81,7 @@ public class PostProcessingOverrides : MelonMod
         // Check for BTKUILib
         ModConfig.InitializeBTKUI();
 
-        CVRGameEventSystem.World.OnLoad.AddListener(OnWorldLoad);
+        CVRGameEventSystem.World.OnWorldLoad.AddListener(OnWorldLoad);
         CVRGameEventSystem.World.OnWorldUnload.AddListener((_, _) => OnWorldUnload());
 
         #if DEBUG
@@ -144,8 +145,11 @@ public class PostProcessingOverrides : MelonMod
     /// <summary>
     /// Sets up the settings of the world we joined and applies them
     /// </summary>
-    private static void OnWorldLoad(string worldId)
+    private static void OnWorldLoad(string worldId, WorldLoader.WorldLoadIntent intent)
     {
+        // Skip the login room and error world
+        if (!intent.IsUgcWorld()) return;
+
         _currentWorldGuid = worldId;
 
         if (!Config.WorldPPConfigs.ContainsKey(worldId))

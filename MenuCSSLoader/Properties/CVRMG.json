@@ -2,8 +2,8 @@
   "_id": 235,
   "name": "MenuCSSLoader",
   "modversion": "1.1.2",
-  "gameversion": "2026.3.0",
-  "loaderversion": "v0.6.1",
+  "gameversion": "2026.4.0",
+  "loaderversion": "v0.7.3",
   "modtype": "Mod",
   "author": "kafeijao & Jill The Something",
   "description": "Allows loading CSS files into the MainMenu, QuickMenu, and Keyboard with theme selection. This happens in runtime, so no files need to be replaced.\n\nTo load CSS files put them on the following folders:\n- `ChilloutVR\\UserData\\MenuCSSLoader\\Default\\MainMenu\\`\n- `ChilloutVR\\UserData\\MenuCSSLoader\\Default\\QuickMenu\\`\n- `ChilloutVR\\UserData\\MenuCSSLoader\\Default\\Keyboard\\`\n\nTheme Repositories:\n- <https://github.com/jll123567/MenuCSSLoader-Themes/releases/latest>\n\nTo create a theme:\n- Create a folder in `ChilloutVR\\UserData\\MenuCSSLoader\\` with your theme name\n- Put CSS files for the MainMenu in `<theme-name>\\MainMenu`\n- Put CSS files for the QuickMenu in `<theme-name>\\QuickMenu`\n- Put CSS files for the Keyboard View in `<theme-name>\\Keyboard`\n\n-# Check [README.md](https://github.com/kafeijao/Kafe_CVR_Mods/tree/master/MenuCSSLoader) for more in-depth info.",
@@ -16,7 +16,7 @@
     "loader"
   ],
   "requirements": [],
-  "downloadlink": "https://github.com/kafeijao/Kafe_CVR_Mods/releases/download/r83/MenuCSSLoader.dll",
+  "downloadlink": "https://github.com/kafeijao/Kafe_CVR_Mods/releases/download/r84/MenuCSSLoader.dll",
   "sourcelink": "https://github.com/kafeijao/Kafe_CVR_Mods/tree/master/MenuCSSLoader",
   "changelog": "- Fixed for 2026.3.0 (GS2)",
   "embedcolor": "16C60C"

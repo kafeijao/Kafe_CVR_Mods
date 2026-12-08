@@ -1,9 +1,9 @@
 {
   "_id": 194,
   "name": "NavMeshFollower",
-  "modversion": "1.0.3",
-  "gameversion": "2026.3.0",
-  "loaderversion": "v0.6.1",
+  "modversion": "1.0.4",
+  "gameversion": "2026.4.0",
+  "loaderversion": "v0.7.3",
   "modtype": "Mod",
   "author": "kafeijao",
   "description": "Simple mod that allows to control a prop nav mesh agent.\n\nCheck [README.md](https://github.com/kafeijao/Kafe_CVR_Mods/tree/master/NavMeshFollower) for more in-depth info.\n\n",
@@ -15,8 +15,8 @@
     "prop"
   ],
   "requirements": ["[NavMeshTools](https://api.cvrmg.com/v1/mods/download/193)", "[RequestLib](https://api.cvrmg.com/v1/mods/download/169)"],
-  "downloadlink": "https://github.com/kafeijao/Kafe_CVR_Mods/releases/download/r83/NavMeshFollower.dll",
+  "downloadlink": "https://github.com/kafeijao/Kafe_CVR_Mods/releases/download/r84/NavMeshFollower.dll",
   "sourcelink": "https://github.com/kafeijao/Kafe_CVR_Mods/tree/master/NavMeshFollower",
-  "changelog": "- Fixed for 2026.3.0 (GS2)\n- Fixed the pickup list not loading\n- Fixed followers getting stuck and no longer picking things up\n- Reworked the menu, removing them from the player list",
+  "changelog": "- Fixed for 2026.4.0",
   "embedcolor": "16C60C"
 }

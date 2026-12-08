@@ -31,7 +31,7 @@ public class TeleportRequest : MelonMod {
         // Register this mod on the request lib
         RequestLib.API.RegisterMod();
 
-        CVRGameEventSystem.World.OnLoad.AddListener(OnWorldLoad);
+        CVRGameEventSystem.World.OnWorldLoad.AddListener((worldId, _) => OnWorldLoad(worldId));
     }
 
     /// <summary>

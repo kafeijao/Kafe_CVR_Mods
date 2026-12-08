@@ -244,13 +244,13 @@ internal static class Data {
 
             gesture = default;
             muscles = default;
-            var frame = PuppetMaster._frameCurrent;
-            if (frame == null || !NetworkPlayerSystem.Instance.TryGetSlot(PuppetMaster.CVRPlayerEntity.NetworkId, out var slot))
+            if (!NetworkPlayerSystem.Instance.TryGetSlot(PuppetMaster.CVRPlayerEntity.NetworkId, out var slot)
+                || !PlayerStore.States[slot].HasReceivedPacket)
                 return false;
 
-            gesture = IsLeftHand ? frame.GestureLeft : frame.GestureRight;
+            gesture = IsLeftHand ? PuppetMaster._gestureLeft : PuppetMaster._gestureRight;
             // Remote muscles live in the network IK store, one block of muscles per player slot
-            muscles = PlayerStore.OutM.AsReadOnlySpan().Slice(slot * PlayerStore.MCount, PlayerStore.MCount);
+            muscles = PlayerStore.OutMuscles.AsReadOnlySpan().Slice(slot * PlayerStore.MCount, PlayerStore.MCount);
             return true;
         }
 
@@ -301,7 +301,7 @@ internal static class Data {
         internal bool IsAllowed()
         {
             if (IsLocalPlayerHand) return true;
-            if (PuppetMaster.IsAvatarHidden || PuppetMaster.IsAvatarBlocked || PuppetMaster.IsAvatarBlockedAlt) return false;
+            if (PuppetMaster.IsAvatarHidden || PuppetMaster.IsPlaceholderAvatar ||PuppetMaster.IsAvatarBlockedAlt) return false;
             if (ModConfig.MeOnlyFriends.Value && !Friends.FriendsWith(_playerGuid)) return false;
             if (ModConfig.MeMaxPlayerDistance.Value > 0 &&
                 Vector3.Distance(PuppetMaster.transform.position, PlayerSetup.Instance.transform.position) >
@@ -547,7 +547,7 @@ internal static class Data {
             // If the bone was pre-build magicaBone.process.boneClothSetupData doesn't exist
             // Todo: Find a way to get the depth of a transform for pre-built data
             if (magicaBone.process.boneClothSetupData != null) {
-                var idx = magicaBone.process.boneClothSetupData.GetTransformIndexFromId(childNode.GetInstanceID());
+                var idx = magicaBone.process.boneClothSetupData.GetTransformIndexFromId(MagicaCloth2.MagicaObjectIdExtensions.GetMagicaId(childNode));
                 // var depth = magicaBone.process.HasProxyMesh.vertexDepths[idx];
                 // var depth = magicaBone.process.ProxyMesh.vertexDepths[idx];
                 depth = magicaBone.process.ProxyMeshContainer.shareVirtualMesh.vertexDepths[idx];

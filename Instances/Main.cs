@@ -14,6 +14,7 @@ using ABI_RC.Core.Savior;
 using ABI_RC.Core.Savior.SceneManagers;
 using ABI_RC.Core.UI;
 using ABI_RC.Core.Util;
+using ABI_RC.Systems.ContentLoading;
 using ABI_RC.Systems.GameEventSystem;
 using ABI_RC.Systems.Movement;
 using ABI_RC.Systems.Safety.AdvancedSafety;
@@ -541,7 +542,7 @@ public class Instances : MelonMod {
         BaseResponse<InstanceDetailsResponse> instanceDetails = getInstanceDetailsTask.Result;
 
         CVRInstances.RequestedInstance = instanceInfo.InstanceId;
-        Content.LoadIntoWorld(instanceInfo.WorldId, CVRObjectLoader.WorldLoadIntent.Join);
+        Content.LoadIntoWorld(instanceInfo.WorldId, WorldLoader.WorldLoadIntent.Join);
         CVRInstances.OverrideWorldId = string.Empty;
         CVRInstances.InstanceJoinJWT = instanceInfo.JoinToken.Token;
         CVRInstances.Fqdn = instanceInfo.JoinToken.FQDN;
@@ -685,8 +686,8 @@ public class Instances : MelonMod {
         }
 
         [HarmonyPrefix]
-        [HarmonyPatch(typeof(CVRWorld), nameof(CVRWorld.Start))]
-        public static void Before_CVRWorld_Start()
+        [HarmonyPatch(typeof(CVRWorld), nameof(CVRWorld.Awake))]
+        public static void Before_CVRWorld_Awake()
         {
             _consumedTeleport = false;
         }

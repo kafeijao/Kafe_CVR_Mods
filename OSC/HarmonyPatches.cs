@@ -51,8 +51,8 @@ internal class HarmonyPatches
     }
 
     [HarmonyPostfix]
-    [HarmonyPatch(typeof(AvatarAnimatorManager), nameof(AvatarAnimatorManager.Setup))]
-    static void After_AvatarAnimatorManager_Setup(AvatarAnimatorManager __instance)
+    [HarmonyPatch(typeof(AvatarAnimatorManager), nameof(AvatarAnimatorManager.SetupManager))]
+    static void After_AvatarAnimatorManager_SetupManager(AvatarAnimatorManager __instance)
     {
         try
         {
@@ -61,7 +61,7 @@ internal class HarmonyPatches
         }
         catch (Exception e)
         {
-            MelonLogger.Error($"Error during {nameof(After_AvatarAnimatorManager_Setup)} patch", e);
+            MelonLogger.Error($"Error during {nameof(After_AvatarAnimatorManager_SetupManager)} patch", e);
         }
     }
 

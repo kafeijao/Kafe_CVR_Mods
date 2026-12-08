@@ -2,6 +2,7 @@
 using ABI_RC.Core.Base;
 using ABI_RC.Core.IO;
 using ABI_RC.Systems.ContentClones;
+using ABI_RC.Systems.ContentLoading;
 using ABI_RC.Systems.GameEventSystem;
 using ABI.CCK.Components;
 using Kafe.MiniMePlusPlus.Properties;
@@ -259,7 +260,7 @@ public class RemoteMiniMe
 
             // Create holder
             _cloneHolderObject = new GameObject($"{AssemblyInfoParams.Name}_{player.Uuid}");
-            SceneManager.MoveGameObjectToScene(_cloneHolderObject, SceneManager.GetSceneByName(CVRObjectLoader.AdditiveContentSceneName));
+            SceneManager.MoveGameObjectToScene(_cloneHolderObject, SceneManager.GetSceneByName(WorldLoader.AdditiveContentSceneName));
             _cloneHolderObject.SetActive(false);
 
             Transform cloneRootTransform = _remotePlayerClone.CloneRootTransform;

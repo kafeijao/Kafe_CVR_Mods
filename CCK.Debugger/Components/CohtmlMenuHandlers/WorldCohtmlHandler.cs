@@ -1,6 +1,6 @@
-﻿using ABI_RC.Systems.GameEventSystem;
+﻿using ABI_RC.Systems.ContentLoading;
+using ABI_RC.Systems.GameEventSystem;
 using ABI.CCK.Components;
-using MelonLoader;
 using UnityEngine;
 
 namespace Kafe.CCK.Debugger.Components.CohtmlMenuHandlers;
@@ -10,7 +10,9 @@ public class WorldCohtmlHandler : ICohtmlHandler {
     private static bool _isLoaded;
 
     static WorldCohtmlHandler() {
-        CVRGameEventSystem.World.OnLoad.AddListener(_ => {
+        CVRGameEventSystem.World.OnWorldLoad.AddListener((_, intent) => {
+            // Skip the login room and error world
+            if (!intent.IsUgcWorld()) return;
             _isLoaded = true;
             SetupWorld();
         });

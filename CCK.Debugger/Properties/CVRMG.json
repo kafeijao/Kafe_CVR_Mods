@@ -1,9 +1,9 @@
 {
   "_id": 74,
   "name": "CCK.Debugger",
-  "modversion": "2.1.0",
-  "gameversion": "2026.3.0",
-  "loaderversion": "v0.6.1",
+  "modversion": "2.1.1",
+  "gameversion": "2026.4.0",
+  "loaderversion": "v0.7.3",
   "modtype": "Mod",
   "author": "kafeijao",
   "description": "The Content Creation Debugger allows you to debug `avatars`, `props` and `misc`.\n\n__**Menu**__ - Menu that displays useful information like:\n- Avatar and Props `synced`/`local` parameter values\n- Prop Pickups and Attach Info\n- Avatar & Props Pointers/Triggers detailed info\n- Avatar animator layer playing clips\n\n__**Visualizers**__ - Toggleable Component visualizers:\n- Pointers and Triggers 3D shape\n- Trigger `OnEnter` (green), `OnExit` (red), `OnStay` (yellow) events\n- IK bones\n- FBT Trackers\n\nSupports UILib to restore the menu position or completely hide it.\n\nClick [here](https://github.com/kafeijao/Kafe_CVR_Mods/tree/master/CCK.Debugger) for a more **in-depth** readme (with pictures).",
@@ -21,8 +21,8 @@
     "layer"
   ],
   "requirements": [],
-  "downloadlink": "https://github.com/kafeijao/Kafe_CVR_Mods/releases/download/r83/CCK.Debugger.dll",
+  "downloadlink": "https://github.com/kafeijao/Kafe_CVR_Mods/releases/download/r84/CCK.Debugger.dll",
   "sourcelink": "https://github.com/kafeijao/Kafe_CVR_Mods/tree/master/CCK.Debugger",
-  "changelog": "- Fixed for 2026.3.0 (GS2)\n- Added the prop sync slots view",
+  "changelog": "- Fixed for 2026.4.0",
   "embedcolor": "16C60C"
 }

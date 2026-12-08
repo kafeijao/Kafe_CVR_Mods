@@ -2,8 +2,8 @@
   "_id": 286,
   "name": "Captions",
   "modversion": "1.0.0",
-  "gameversion": "2026.3.0",
-  "loaderversion": "v0.6.1",
+  "gameversion": "2026.4.0",
+  "loaderversion": "v0.7.3",
   "modtype": "Plugin",
   "author": "kafeijao",
   "description": "Use whisper.cpp to add captions of people's voices into their ChatBoxes.\n\nI would heavily recommend using the model `ggml-large-v3-turbo.bin`. Or any other that says `turbo`, otherwise it might be too slow.\n\n- **Note1:** ⚠️ This is a **__PLUGIN__**, not a Mod\n- **Note2:** This is heavy on performance, both processing and Memory\n\nCheck [README.md](https://github.com/kafeijao/Kafe_CVR_Mods/tree/master/Captions) for more info.\n\n",
@@ -18,7 +18,7 @@
     "text"
   ],
   "requirements": [],
-  "downloadlink": "https://github.com/kafeijao/Kafe_CVR_Mods/releases/download/r83/Captions.dll",
+  "downloadlink": "https://github.com/kafeijao/Kafe_CVR_Mods/releases/download/r84/Captions.dll",
   "sourcelink": "https://github.com/kafeijao/Kafe_CVR_Mods/tree/master/Captions",
   "changelog": "- Fixed for 2026.3.0 (GS2)",
   "embedcolor": "16C60C"

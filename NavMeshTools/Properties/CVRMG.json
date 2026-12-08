@@ -1,9 +1,9 @@
 {
   "_id": 193,
   "name": "NavMeshTools",
-  "modversion": "1.0.3",
-  "gameversion": "2026.3.0",
-  "loaderversion": "v0.6.1",
+  "modversion": "1.0.4",
+  "gameversion": "2026.4.0",
+  "loaderversion": "v0.7.3",
   "modtype": "Mod",
   "author": "kafeijao",
   "description": "Simple library that allows to bake NavMeshes in Runtime.\n\nCheck [README.md](https://github.com/kafeijao/Kafe_CVR_Mods/tree/master/NavMeshTools) for more in-depth info.\n\n",
@@ -15,8 +15,8 @@
     "path"
   ],
   "requirements": [],
-  "downloadlink": "https://github.com/kafeijao/Kafe_CVR_Mods/releases/download/r83/NavMeshTools.dll",
+  "downloadlink": "https://github.com/kafeijao/Kafe_CVR_Mods/releases/download/r84/NavMeshTools.dll",
   "sourcelink": "https://github.com/kafeijao/Kafe_CVR_Mods/tree/master/NavMeshTools",
-  "changelog": "- Fixed for 2026.3.0 (GS2)",
+  "changelog": "- Fixed for 2026.4.0",
   "embedcolor": "16C60C"
 }

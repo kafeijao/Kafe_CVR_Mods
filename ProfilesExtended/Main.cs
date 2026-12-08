@@ -101,7 +101,7 @@ public class ProfilesExtended : MelonMod {
 
         [HarmonyPrefix]
         [HarmonyPatch(typeof(CVRAdvancedAvatarSettings), nameof(CVRAdvancedAvatarSettings.LoadProfile))]
-        private static void AfterLoadProfile(string profileName, CVRAnimatorManager animatorManager) {
+        private static void AfterLoadProfile(string profileName, AvatarAnimatorManager animatorManager) {
             _loadingProfile = profileName;
         }
 

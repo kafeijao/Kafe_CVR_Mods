@@ -2,8 +2,8 @@
   "_id": 146,
   "name": "MinimizeWindows",
   "modversion": "1.0.2",
-  "gameversion": "2026.3.0",
-  "loaderversion": "v0.6.1",
+  "gameversion": "2026.4.0",
+  "loaderversion": "v0.7.3",
   "modtype": "Mod",
   "author": "kafeijao",
   "description": "Simple mod allows you to automatically Minimize Game/Melon Loader Console Windows when starting the game. By default it will Minimize the Game window when starting in VR.\n\nCheck [README.md](https://github.com/kafeijao/Kafe_CVR_Mods/tree/master/MinimizeWindows) for more in-depth info.\n\n",
@@ -14,7 +14,7 @@
     "game"
   ],
   "requirements": [],
-  "downloadlink": "https://github.com/kafeijao/Kafe_CVR_Mods/releases/download/r83/MinimizeWindows.dll",
+  "downloadlink": "https://github.com/kafeijao/Kafe_CVR_Mods/releases/download/r84/MinimizeWindows.dll",
   "sourcelink": "https://github.com/kafeijao/Kafe_CVR_Mods/tree/master/MinimizeWindows",
   "changelog": "- Fixed for 2026.3.0 (GS2)",
   "embedcolor": "16C60C"
