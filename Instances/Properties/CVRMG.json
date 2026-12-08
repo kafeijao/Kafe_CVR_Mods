@@ -6,7 +6,7 @@
   "loaderversion": "v0.7.3",
   "modtype": "Mod",
   "author": "kafeijao",
-  "description": "__**Features**__:\n- Rejoin the last instance when restarting the game.\n- When rejoining teleport to the previous location\n- Keep the joined Instances History and allow to rejoin them.\n- Restart the game via button.\n\nYou can toggle the joining last instance\n\nCheck [README.md](https://github.com/kafeijao/Kafe_CVR_Mods/tree/master/Instances) for more in-depth info.\n\n**Optional Requirements**\n- [ChatBox](https://api.cvrmg.com/v1/mods/download/168)",
+  "description": "__**Features**__:\n- Rejoin the last instance when restarting the game.\n- When rejoining teleport to the previous location\n- Keep the joined Instances History and allow to rejoin them.\n- Restart the game via button.\n\nYou can toggle the joining last instance\n\nCheck [README.md](https://github.com/kafeijao/Kafe_CVR_Mods/tree/master/Instances) for more in-depth info",
   "searchtags": [
     "rejoin",
     "history",
