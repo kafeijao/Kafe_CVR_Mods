@@ -1,8 +1,8 @@
 {
   "_id": 286,
   "name": "Captions",
-  "modversion": "1.0.0",
-  "gameversion": "2026.4.0",
+  "modversion": "1.1.0",
+  "gameversion": "2026.5.0",
   "loaderversion": "v0.7.3",
   "modtype": "Plugin",
   "author": "kafeijao",
@@ -20,6 +20,6 @@
   "requirements": [],
   "downloadlink": "https://github.com/kafeijao/Kafe_CVR_Mods/releases/download/r84/Captions.dll",
   "sourcelink": "https://github.com/kafeijao/Kafe_CVR_Mods/tree/master/Captions",
-  "changelog": "- Fixed for 2026.3.0 (GS2)",
+  "changelog": "- Fixed for 2026.5.0\n- Updated whisper.net to 1.9.6\n- Fixed captions for players on 44.1kHz audio devices",
   "embedcolor": "16C60C"
 }

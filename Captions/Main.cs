@@ -1,4 +1,4 @@
-#nullable disable
+﻿#nullable disable
 
 using System.Collections.Concurrent;
 using ABI_RC.Core;
@@ -12,17 +12,9 @@ using ABI_RC.Systems.GameEventSystem;
 using HarmonyLib;
 using MelonLoader;
 using UnityEngine;
-
-#if WHISPER_UNITY
-using System.Collections;
-using Whisper;
-#endif
-
-#if WHISPER_NET
 using Whisper.net;
 using Whisper.net.LibraryLoader;
 using Whisper.net.Logger;
-#endif
 
 namespace Kafe.Captions;
 
@@ -76,18 +68,6 @@ public class Captions : MelonPlugin
 
         MelonLogger.Msg("Loading the native binaries for whisper...");
 
-        #if WHISPER_UNITY
-
-        MelonLogger.Msg("Using: whisper.unity library");
-
-        ModConfig.LoadWhisperUnityNativeBinaries(MelonAssembly.Assembly);
-
-        #endif
-
-        #if WHISPER_NET
-
-        MelonLogger.Msg("Using: whisper.net library");
-
         ModConfig.ExtractWhisperNetNativeBinaries(MelonAssembly.Assembly);
         RuntimeOptions.LibraryPath = ModConfig.NativeBinariesFolderFullPath;
 
@@ -129,8 +109,6 @@ public class Captions : MelonPlugin
         // Might as well log them
         MelonLogger.Msg($"Runtime Info:{runtimeInfo}");
         MelonLogger.Msg($"Supported languages: {string.Join(", ", supportedLanguages)}");
-
-        #endif
     }
 
     public override void OnLateInitializeMelon()
@@ -179,38 +157,21 @@ public class Captions : MelonPlugin
 
     private static void InitWhisper(string selectedModel)
     {
-        #if WHISPER_UNITY
-        InitWhisperUnity();
-        #endif
-
-        #if WHISPER_NET
         StartWhisperNet(selectedModel, ModConfig.UseGpu, ModConfig.ThreadsCount);
-        #endif
     }
 
     private static void DeInitWhisper()
     {
-        #if WHISPER_UNITY
-        DeInitWhisperUnity();
-        #endif
-
-        #if WHISPER_NET
         Task.Run(StopGracefullyAsync);
-        #endif
     }
 
     private static void Enqueue(TranscriptionJob job)
     {
         Queue.Enqueue(job);
-
-        #if WHISPER_NET
         _queueSignal.Release();
-        #endif
     }
-    
-    #region whisper.net
 
-    #if WHISPER_NET
+    #region whisper.net
 
     private static readonly char[] WhisperNetEndings = new[] { '\r', '\n' };
 
@@ -256,16 +217,40 @@ public class Captions : MelonPlugin
         }
     }
 
-    private static float[] Downsample48KTo16K(float[] input)
+    /// <summary>
+    /// Sample rate whisper expects its audio in
+    /// </summary>
+    private const int WhisperFrequency = 16_000;
+
+    /// <summary>
+    /// Embedded Silero model used to check clips for speech before running whisper on them
+    /// </summary>
+    private const string VadModelResourceName = "resources.ggml-silero-v6.2.0.bin";
+
+    /// <summary>
+    /// Converts audio to 16kHz for whisper by averaging the input samples that fall on each output sample
+    /// </summary>
+    private static float[] DownsampleTo16K(float[] input, int inputFrequency)
     {
-        int newLength = input.Length / 3;
+        // At 48kHz this averages exactly 3 samples per output, at 44.1kHz it alternates between 2 and 3
+        double step = (double)inputFrequency / WhisperFrequency;
+        int newLength = (int)(input.Length / step);
         float[] output = new float[newLength];
 
-        int j = 0;
+        double start = 0;
         for (int i = 0; i < newLength; i++)
         {
-            output[i] = (input[j] + input[j + 1] + input[j + 2]) / 3f;
-            j += 3;
+            double end = start + step;
+            int from = (int)start;
+            int to = Math.Min((int)end, input.Length);
+
+            float sum = 0f;
+            for (int j = from; j < to; j++)
+                sum += input[j];
+
+            // Input below 16kHz can leave a group empty, reuse the nearest sample
+            output[i] = to > from ? sum / (to - from) : input[from];
+            start = end;
         }
 
         return output;
@@ -314,6 +299,11 @@ public class Captions : MelonPlugin
                 .WithPrompt(InitialPrompt)
                 .Build();
 
+            using var vadFactory = WhisperVadFactory.FromStream(
+                typeof(Captions).Assembly.GetManifestResourceStream(VadModelResourceName)!);
+
+            await using var vadProcessor = vadFactory.CreateBuilder().Build();
+
             try
             {
                 while (!token.IsCancellationRequested)
@@ -326,15 +316,28 @@ public class Captions : MelonPlugin
                     while (!token.IsCancellationRequested && Queue.TryDequeue(out var entry))
                     {
                         // Todo: Don't allocate lol
-                        var downSampled = Downsample48KTo16K(entry.Buffer);
+                        var downSampled = DownsampleTo16K(entry.Buffer, entry.Player.PlayerFrequency);
 
                         var playerName = entry.Player.PlayerName;
                         var playerId = entry.Player.PlayerId;
+
+                        // Whisper is the slow part and makes up text for clips without speech, so skip those
+                        // ReSharper disable once MethodHasAsyncOverloadWithCancellation
+                        if (vadProcessor.DetectSpeech(downSampled).Count == 0)
+                        {
+                            if (ModConfig.Verbose)
+                                MelonLogger.Msg($"[{playerName}] Skipped a clip with no speech detected");
+                            continue;
+                        }
 
                         await foreach (SegmentData result in processor.ProcessAsync(downSampled, token))
                         {
                             if (ModConfig.Verbose)
                                 MelonLogger.Msg($"[{playerName}] Language: {result.Language}, NoSpeech Probability: {result.NoSpeechProbability}, Text: {result.Text}");
+
+                            // Ignore hallucinated garbo
+                            if (result.NoSpeechProbability > ModConfig.NoSpeechThreshold)
+                                continue;
 
                             // AI sometimes gives this garbo, remove the garbo prefixes
                             var finalTextTrimmed = result.Text.TrimStart(UnwantedPrefixes);
@@ -376,172 +379,7 @@ public class Captions : MelonPlugin
         MelonLogger.Msg($"[{nameof(RunWhisperNet)}] Ended the execution of this whisper.net task, IsCancellationRequested: {token.IsCancellationRequested}");
     }
 
-    #endif
-
     #endregion whisper.net
-
-    #region whiper.unity
-
-    #if WHISPER_UNITY
-
-    private static GameObject _managerWrapper;
-    private static WhisperManager _manager;
-
-    private static object _processCoroutine;
-    private static bool _isProcessing;
-
-    private static void DeInitWhisperUnity()
-    {
-        if (_managerWrapper != null)
-        {
-            // Stop process coroutine, hopefully this will not explode violently
-            if (_processCoroutine != null)
-                MelonCoroutines.Stop(_processCoroutine);
-            UnityEngine.Object.Destroy(_managerWrapper);
-            MelonLogger.Msg("Destroyed the current Whisper Manager");
-        }
-    }
-
-    private static void InitWhisperUnity()
-    {
-        // Destroy previous whisper manager and wrapper
-        DeInitWhisperUnity();
-
-        string modelPath = ModConfig.ModelsPath;
-        bool useGpu = ModConfig.UseGpu;
-
-        if (!File.Exists(modelPath))
-        {
-            MelonLogger.Warning($"Can't start Whisper because the model provided doesn't exist on the path: {modelPath}");
-            return;
-        }
-
-        MelonLogger.Msg($"Setting up the Whisper Manager. useGpu: {useGpu}, modelPath: {modelPath}");
-
-        var managerWrapper = _managerWrapper = new GameObject($"[{nameof(Captions)}Mod]");
-        UnityEngine.Object.DontDestroyOnLoad(managerWrapper);
-
-        // Start on a disabled wrapper to prevent triggering the Awake before setup
-        managerWrapper.SetActive(false);
-
-        // Create the manager GameObject (needs to be a child of the inactive wrapper to prevent events)
-        var managerGo = new GameObject("WhisperManager");
-        managerGo.transform.SetParent(managerWrapper.transform);
-
-        // Add and initialize the WhisperManager
-        var whisperManager = _manager = managerGo.AddComponent<WhisperManager>();
-
-        // Configure the whisper manager
-        whisperManager.IsModelPathInStreamingAssets = false;
-        whisperManager.ModelPath = modelPath;
-
-        whisperManager.language = "en";
-        whisperManager.translateToEnglish = true;
-
-        whisperManager.SetUseGpu(useGpu); // Using reflection because it's private :eye_roll:
-
-        whisperManager.noContext = true; // No context since the manager is shared by all players
-
-        // Todo: is this useful?
-        // whisperManager.singleSegment = true; // Test this, there's no point in multiple segments if we're doing it sequentially
-
-        // Todo: is this useful?
-        // whisperManager.initialPrompt = GetInitialPrompt("always translate other spoken languages to english text never put the text in double quotes");
-
-        // Set active to true to trigger the Awake and all the remaining initialization
-        managerWrapper.SetActive(true);
-
-        // Start Process queue
-        _processCoroutine = MelonCoroutines.Start(ProcessWhisperUnityQueue());
-    }
-
-    private static IEnumerator ProcessWhisperUnityQueue()
-    {
-        while (true)
-        {
-            // Handle Queue
-            if (!_isProcessing && Queue.TryDequeue(out var state))
-            {
-                _isProcessing = true;
-                yield return ProcessWhisperUnityPlayerBuffer(state);
-                _isProcessing = false;
-            }
-
-            yield return null;
-
-            // Game is closing
-            if (CommonTools.IsQuitting)
-                yield break;
-        }
-    }
-
-    private static IEnumerator ProcessWhisperUnityPlayerBuffer(TranscriptionJob state)
-    {
-        MelonLogger.Msg($"[{state.Player.PlayerName}] Starting to process the buffer");
-
-        string playerName = state.Player.PlayerName;
-        string playerId = state.Player.PlayerId;
-
-        Task<WhisperResult> inferenceTask = _manager.GetTextAsync(state.Buffer, state.Player.PlayerFrequency, state.Player.PlayerChannels);
-
-        yield return new WaitUntil(() => inferenceTask.IsCompleted);
-        if (inferenceTask.IsFaulted)
-        {
-            MelonLogger.Error("CreateStream has failed!", inferenceTask.Exception);
-            yield break;
-        }
-
-        var inferenceResult = inferenceTask.Result;
-        var finalText = inferenceResult.Result;
-
-        MelonLogger.Msg($"[{playerName}] Result[{inferenceResult.Language}:{inferenceResult.LanguageId}]: {finalText}");
-
-        // AI sometimes gives this garbo, remove the garbo prefixes
-        var finalTextTrimmed= finalText.Trim();
-
-        if (finalTextTrimmed.StartsWith(":"))
-        {
-            finalTextTrimmed = finalTextTrimmed[1..];
-            finalTextTrimmed = finalTextTrimmed.Trim();
-        }
-
-        if (finalTextTrimmed.StartsWith("."))
-        {
-            finalTextTrimmed = finalTextTrimmed[1..];
-            finalTextTrimmed = finalTextTrimmed.Trim();
-        }
-
-        if (finalTextTrimmed.StartsWith("!"))
-        {
-            finalTextTrimmed = finalTextTrimmed[1..];
-            finalTextTrimmed = finalTextTrimmed.Trim();
-        }
-
-        if (finalTextTrimmed.StartsWith("-"))
-        {
-            finalTextTrimmed = finalTextTrimmed[1..];
-            finalTextTrimmed = finalTextTrimmed.Trim();
-        }
-
-        if (!string.IsNullOrWhiteSpace(finalTextTrimmed))
-        {
-            RootLogic.RunInMainThread(() =>
-            {
-                ChatBoxBubbleBehavior.OnMessageReceived(new ChatBoxAPI.ChatBoxMessage(
-                    ChatBoxAPI.MessageSource.Mod,
-                    playerId,
-                    $"🎙️{nameof(Captions)}🎙️\n\n{finalTextTrimmed}",
-                    false,
-                    true,
-                    true,
-                    nameof(Captions)));
-            });
-        }
-    }
-
-    #endif
-
-    #endregion whiper.unity
 
     /// <summary>
     /// Use this cursed magic, apparently wrapping the prompt in this makes it better
@@ -606,12 +444,12 @@ public class Captions : MelonPlugin
             MelonLogger.Msg($"{removed.PlayerName} comms have been unregistered");
     }
 
-    private static void ProcessAudio(Comms_AudioTap tap, float[] data, bool isMuted)
+    private static void ProcessAudio(Comms_AudioTap tap, float[] data, int count, bool isMuted)
     {
         if (!Players.TryGetValue(tap, out var state))
             return;
 
-        float amplitude = GetAmplitude(data);
+        float amplitude = GetAmplitude(data, count);
 
         bool startSpeaking = amplitude > ModConfig.StartThreshold;
         bool continueSpeaking = amplitude > ModConfig.ContinueThreshold;
@@ -636,7 +474,7 @@ public class Captions : MelonPlugin
             if (!isMuted)
             {
                 int remaining = state.ActiveBuffer.Length - state.ActiveWritePos;
-                int copyCount = Mathf.Min(remaining, data.Length);
+                int copyCount = Mathf.Min(remaining, count);
                 Array.Copy(data, 0, state.ActiveBuffer, state.ActiveWritePos, copyCount);
                 state.ActiveWritePos += copyCount;
 
@@ -657,14 +495,14 @@ public class Captions : MelonPlugin
         }
     }
 
-    private static float GetAmplitude(float[] data)
+    private static float GetAmplitude(float[] data, int count)
     {
         float sum = 0f;
 
-        for (int i = 0; i < data.Length; i++)
+        for (int i = 0; i < count; i++)
             sum += data[i] * data[i];
 
-        return Mathf.Sqrt(sum / data.Length);
+        return Mathf.Sqrt(sum / count);
     }
 
     private static void FinishSpeech(PlayerSpeechState state)
@@ -774,7 +612,7 @@ public class Captions : MelonPlugin
                 if (_lastLocalCapturePipeline == null)
                     return;
 
-                ProcessAudio(_lastLocalCapturePipeline, data, Comms_Manager.IsMicMuted);
+                ProcessAudio(_lastLocalCapturePipeline, data, data.Length, Comms_Manager.IsMicMuted);
             }
             catch (Exception e)
             {
@@ -818,16 +656,19 @@ public class Captions : MelonPlugin
         private static readonly Dictionary<Comms_AudioProcessor, Comms_AudioTap> AudioProcessorsMap =
             new Dictionary<Comms_AudioProcessor, Comms_AudioTap>();
 
-        [HarmonyPrefix]
-        [HarmonyPatch(typeof(Comms_AudioProcessor), nameof(Comms_AudioProcessor.QueueSampleForPlayback))]
-        private static void Before_Comms_AudioProcessor_SetData(Comms_AudioProcessor __instance, float[] sample)
+        /// <summary>
+        /// Grabs the decoded voice of remote players as the game reads it for playback
+        /// </summary>
+        [HarmonyPostfix]
+        [HarmonyPatch(typeof(Comms_AudioProcessor), nameof(Comms_AudioProcessor.Read))]
+        private static void After_Comms_AudioProcessor_Read(Comms_AudioProcessor __instance, float[] mono, int frames, int sampleRate, bool __result)
         {
             try
             {
                 if (!ModConfig.Enabled)
                     return;
 
-                if (sample == null || sample.Length <= 0)
+                if (!__result || mono == null || frames <= 0)
                     return;
 
                 if (!AudioProcessorsMap.TryGetValue(__instance, out Comms_AudioTap audioTap) || audioTap == null)
@@ -842,11 +683,14 @@ public class Captions : MelonPlugin
                 if (!ModConfig.ProcessOthers && !player.IsFriend)
                     return;
 
-                ProcessAudio(audioTap, sample, false);
+                // Only the first frames entries of mono hold this read, the rest is left over from earlier reads
+                // The game resamples remote voices to the output device rate, which isn't always 48kHz
+                player.PlayerFrequency = sampleRate;
+                ProcessAudio(audioTap, mono, frames, false);
             }
             catch (Exception e)
             {
-                MelonLogger.Error($"Error during the patched function {nameof(Before_Comms_AudioProcessor_SetData)}", e);
+                MelonLogger.Error($"Error during the patched function {nameof(After_Comms_AudioProcessor_Read)}", e);
             }
         }
 
@@ -863,7 +707,7 @@ public class Captions : MelonPlugin
             }
             catch (Exception e)
             {
-                MelonLogger.Error($"Error during the patched function {nameof(Before_Comms_AudioProcessor_SetData)}", e);
+                MelonLogger.Error($"Error during the patched function {nameof(After_Comms_AudioTap_ResetProcessor)}", e);
             }
         }
 
@@ -879,7 +723,7 @@ public class Captions : MelonPlugin
             }
             catch (Exception e)
             {
-                MelonLogger.Error($"Error during the patched function {nameof(Before_Comms_AudioProcessor_SetData)}", e);
+                MelonLogger.Error($"Error during the patched function {nameof(Before_Comms_AudioTap_OnDestroy)}", e);
             }
         }
     }

@@ -62,6 +62,11 @@ public static class ModConfig
     public static float ContinueThreshold { get; private set; } = 0.01f;
     public static float SilenceStopSeconds { get; private set; } = 1.5f;
 
+    /// <summary>
+    /// Captions whisper rates above this chance of being non-speech get dropped
+    /// </summary>
+    public static float NoSpeechThreshold { get; private set; } = 0.4f;
+
     public static void LoadMelonPrefs()
     {
         _melonCategory = MelonPreferences.CreateCategory(nameof(Captions));
@@ -153,6 +158,9 @@ public static class ModConfig
 
         cat.AddSlider("Silent Seconds", "Time in seconds for lack of talking to stop sentence", SilenceStopSeconds, 1f, 5f, 1, SilenceStopSeconds, true)
             .OnValueUpdated += newValue => SilenceStopSeconds = newValue;
+
+        cat.AddSlider("No Speech Threshold", "Drops captions whisper thinks aren't speech. Lower drops more", NoSpeechThreshold, 0f, 1f, 2, NoSpeechThreshold, true)
+            .OnValueUpdated += newValue => NoSpeechThreshold = newValue;
 
         _uiLibSelectModelButton = cat.AddButton($"Selected Model {SelectedModelFileName}", selectName, $"Pick the model to use. Current: {SelectedModelFileName}", ButtonStyle.TextWithIcon);
         _uiLibSelectModelButton.OnPress += () =>
@@ -265,10 +273,6 @@ public static class ModConfig
         Captions.ReloadConfig();
     }
 
-    #region whiper.net
-
-    #if WHISPER_NET
-
     private static readonly HashSet<string> NativeDllNames = new HashSet<string>
     {
         "ggml-base-whisper.dll",
@@ -311,75 +315,4 @@ public static class ModConfig
             }
         }
     }
-
-    #endif
-
-    #endregion whiper.net
-
-    #region whiper.unity
-
-    #if WHISPER_UNITY
-
-    private static readonly HashSet<string> NativeDllNames = new HashSet<string>
-    {
-        "ggml-base.dll",
-        "ggml-cpu.dll",
-        "ggml-vulkan.dll",
-        "ggml.dll",
-        "libwhisper.dll",
-    };
-
-    private static string GetNativeDllFullPath(string nativeDllName)
-    {
-        return Path.Combine(NativeBinariesFolderPath, nativeDllName);
-    }
-
-    public static void LoadWhisperUnityNativeBinaries(Assembly assembly)
-    {
-        // Extract native libs
-        foreach (string nativeDllName in NativeDllNames)
-        {
-            string dstPath = GetNativeDllFullPath(nativeDllName);
-            try
-            {
-                Directory.CreateDirectory(Path.GetDirectoryName(dstPath)!);
-
-                if (_skipExtractingNativeBinaries.Value)
-                {
-                    MelonLogger.Warning($"Skipped extracting native binary (melon prefs setting) to: {dstPath}");
-                    continue;
-                }
-
-                MelonLogger.Msg($"Extracting the {nativeDllName} to {dstPath}");
-                using Stream resourceStream = assembly.GetManifestResourceStream(nativeDllName);
-                using FileStream fileStream = File.Open(dstPath, FileMode.Create, FileAccess.Write);
-                resourceStream!.CopyTo(fileStream);
-            }
-            catch (Exception ex)
-            {
-                MelonLogger.Error($"Failed to extract {nativeDllName} native library into {dstPath}", ex);
-                return;
-            }
-        }
-
-        // Load native libs
-        foreach (string nativeDllName in NativeDllNames)
-        {
-            string dstPath = GetNativeDllFullPath(nativeDllName);
-            try
-            {
-                MelonLogger.Msg($"Loading the native library from {dstPath}");
-                NativeLibrary.Load(dstPath);
-            }
-            catch (Exception ex)
-            {
-                MelonLogger.Error($"Failed to load {dstPath} native library", ex);
-                return;
-            }
-        }
-    }
-
-    #endif
-
-    #endregion whiper.unity
 }

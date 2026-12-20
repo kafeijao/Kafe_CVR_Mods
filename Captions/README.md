@@ -35,8 +35,32 @@ I heavily recommend the `ggml-large-v3-turbo.bin` model, it's the best for accur
 
 ## Update Whisper Net
 
-1. Update [kafeijao's whisper.net fork on captions branch](<https://github.com/kafeijao/whisper.net/tree/captions>)
+The source, the native binaries, and the Silero model update separately. Keep the native binaries on the same
+whisper.net version as the source.
+
+### Source
+
+1. Update [kafeijao's whisper.net fork branch](<https://github.com/kafeijao/whisper.net/tree/main>)
 2. Run `git submodule update --remote`
+
+### Native binaries
+
+1. In `Captions.csproj`, uncomment the `Whisper.net.Runtime.Vulkan` package reference and set the version to match
+   the source
+2. Restore the packages
+3. Copy the 5 dlls from `%USERPROFILE%\.nuget\packages\whisper.net.runtime.vulkan\<version>\build\win-x64\` into
+   `Resources\whisper.net.binaries\runtimes\vulkan\win-x64\`
+4. Comment the package reference out again, otherwise every build copies a `runtimes` folder into `Plugins`
+
+### Silero VAD model
+
+The plugin runs each clip through the embedded Silero model and skips whisper when it finds no speech. To update it,
+download the new model into `Resources`, then change the file name in `Captions.csproj` and `VadModelResourceName` in
+`Main.cs`. Current model:
+
+```
+curl -L -o "Captions/Resources/ggml-silero-v6.2.0.bin" https://huggingface.co/sandrohanea/whisper.net/resolve/v5/vad/ggml-silero-v6.2.0.bin
+```
 
 ## Credits
 
