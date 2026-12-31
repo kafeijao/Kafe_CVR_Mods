@@ -1,7 +1,7 @@
 {
   "_id": 119,
   "name": "TheClapper",
-  "modversion": "1.0.11",
+  "modversion": "1.0.12",
   "gameversion": "2026.6.0",
   "loaderversion": "v0.7.3",
   "modtype": "Mod",
@@ -16,6 +16,6 @@
   "requirements": [],
   "downloadlink": "https://github.com/kafeijao/Kafe_CVR_Mods/releases/download/r85/TheClapper.dll",
   "sourcelink": "https://github.com/kafeijao/Kafe_CVR_Mods/tree/master/TheClapper",
-  "changelog": "- Fixed for 2026.4.0",
+  "changelog": "- Fixed for 2026.6.0",
   "embedcolor": "16C60C"
 }

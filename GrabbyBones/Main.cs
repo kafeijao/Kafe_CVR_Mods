@@ -183,14 +183,17 @@ public class GrabbyBones : MelonMod {
 
                     if (AvatarHandInfo.Hands.TryGetValue(playerHandId, out var handInfo))
                     {
+                        if (!handInfo.IsAllowed()) return;
                         handInfo.GrabbingOffset.localPosition = grabMessage.PositionOffset;
                         handInfo.Grab(new GrabbedInfo(handInfo, firstBone, firstRoot, firstChild));
                     }
+                    #if DEBUG
                     else
                     {
-                        MelonLogger.Warning($"[GrabMessage] No hand info found for ID: {playerHandId}");
-                        return;
+                        // Expected when the sender's avatar isn't loaded, is blocked, or has no hands
+                        MelonLogger.Msg($"[GrabMessage] No hand info found for ID: {playerHandId}");
                     }
+                    #endif
                 }
             }
         }
@@ -208,11 +211,13 @@ public class GrabbyBones : MelonMod {
             {
                 handInfo.Release();
             }
+            #if DEBUG
+            // Expected when the sender's avatar isn't loaded, is blocked, or has no hands
             else
             {
-                MelonLogger.Warning($"[ReleaseMessage] No hand info found for ID: {playerHandId}");
-                return;
+                MelonLogger.Msg($"[ReleaseMessage] No hand info found for ID: {playerHandId}");
             }
+            #endif
         }
         else
         {

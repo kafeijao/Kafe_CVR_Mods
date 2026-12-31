@@ -206,15 +206,15 @@ public class AvatarCohtmlHandler : ICohtmlHandler
         currentPlayer = PlayerEntities.CurrentObject;
         if (isLocal)
         {
-            isAvatarDisabled = PlayerSetup.Instance.IsPlaceholderAvatar || PlayerSetup.Instance.IsAvatarBlockedAlt;
+            isAvatarDisabled = !PlayerSetup.Instance.IsAvatarLoaded || PlayerSetup.Instance.IsAvatarBlocked;
             isAnimatorInitialized = true;
         }
         else
         {
             var puppetMaster = currentPlayer!.PuppetMaster;
             isAvatarDisabled = puppetMaster.IsAvatarHidden
-                               || puppetMaster.IsPlaceholderAvatar
-                               || puppetMaster.IsAvatarBlockedAlt;
+                               || !puppetMaster.IsAvatarLoaded
+                               || puppetMaster.IsAvatarBlocked;
             isAnimatorInitialized = puppetMaster.AnimatorManager != null;
         }
 

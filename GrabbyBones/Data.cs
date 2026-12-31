@@ -301,7 +301,7 @@ internal static class Data {
         internal bool IsAllowed()
         {
             if (IsLocalPlayerHand) return true;
-            if (PuppetMaster.IsAvatarHidden || PuppetMaster.IsPlaceholderAvatar ||PuppetMaster.IsAvatarBlockedAlt) return false;
+            if (PuppetMaster.IsAvatarHidden || !PuppetMaster.IsAvatarLoaded || PuppetMaster.IsAvatarBlocked) return false;
             if (ModConfig.MeOnlyFriends.Value && !Friends.FriendsWith(_playerGuid)) return false;
             if (ModConfig.MeMaxPlayerDistance.Value > 0 &&
                 Vector3.Distance(PuppetMaster.transform.position, PlayerSetup.Instance.transform.position) >

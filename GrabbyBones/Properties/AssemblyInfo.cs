@@ -27,6 +27,6 @@ using MelonLoader;
 namespace Kafe.GrabbyBones.Properties;
 internal static class AssemblyInfoParams
 {
-    public const string Version = "1.0.15";
+    public const string Version = "1.0.16";
     public const string Author = "kafeijao";
 }

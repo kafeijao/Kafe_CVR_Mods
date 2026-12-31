@@ -17,7 +17,7 @@ public class ClappableAvatar : Clappable {
         if (TheClapper.DisableClappingAvatars.Value) return false;
 
         // When the avatar is hidden bypass the friend check
-        bool avatarIsHidden = _puppetMaster.IsPlaceholderAvatar;
+        bool avatarIsHidden = !_puppetMaster.IsAvatarLoaded;
         if (TheClapper.AlwaysAllowClappingHiddenAvatars.Value && avatarIsHidden) return true;
 
         if (TheClapper.PreventClappingFriendsAvatars.Value && Friends.FriendsWith(_playerId)) return false;
@@ -27,7 +27,7 @@ public class ClappableAvatar : Clappable {
 
     protected override void OnClapped(Vector3 clappablePosition) {
 
-        var isHidden = _puppetMaster.IsPlaceholderAvatar;
+        var isHidden = !_puppetMaster.IsAvatarLoaded;
 
         MelonLogger.Msg($"{(isHidden ? "Unclapped" : "Clapped")} {_playerUserName}'s avatar!");
 

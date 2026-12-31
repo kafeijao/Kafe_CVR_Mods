@@ -1,7 +1,7 @@
 {
   "_id": 160,
   "name": "GrabbyBones",
-  "modversion": "1.0.15",
+  "modversion": "1.0.16",
   "gameversion": "2026.6.0",
   "loaderversion": "v0.7.3",
   "modtype": "Mod",
@@ -17,6 +17,6 @@
   "requirements": [],
   "downloadlink": "https://github.com/kafeijao/Kafe_CVR_Mods/releases/download/r85/GrabbyBones.dll",
   "sourcelink": "https://github.com/kafeijao/Kafe_CVR_Mods/tree/master/GrabbyBones",
-  "changelog": "- Fixed for 2026.4.0",
+  "changelog": "- Fixed for 2026.6.0\n- Fixed log spam when players without a loaded avatar grab bones\n- Fixed the Only Friends setting not doing anything\n- Players with a hidden avatar can't grab bones anymore",
   "embedcolor": "16C60C"
 }
