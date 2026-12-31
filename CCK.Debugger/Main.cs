@@ -339,8 +339,8 @@ public class CCKDebugger : MelonMod
 
         // EyeMovement
         [HarmonyPrefix]
-        [HarmonyPatch(typeof(EyeMovementController), nameof(EyeMovementController.LateUpdate))]
-        private static void BeforeEyeMovementControllerLateUpdate(ref EyeMovementController __instance)
+        [HarmonyPatch(typeof(EyeMovementController), nameof(EyeMovementController.Tick))]
+        private static void BeforeEyeMovementControllerTick(ref EyeMovementController __instance)
         {
             try
             {
@@ -358,7 +358,7 @@ public class CCKDebugger : MelonMod
             }
             catch (Exception e)
             {
-                MelonLogger.Error($"Error executing {nameof(BeforeEyeMovementControllerLateUpdate)} Postfix...", e);
+                MelonLogger.Error($"Error executing {nameof(BeforeEyeMovementControllerTick)} Postfix...", e);
             }
         }
     }

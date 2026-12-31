@@ -2,7 +2,7 @@
   "_id": 133,
   "name": "Instances",
   "modversion": "1.0.30",
-  "gameversion": "2026.4.0",
+  "gameversion": "2026.6.0",
   "loaderversion": "v0.7.3",
   "modtype": "Mod",
   "author": "kafeijao",
@@ -13,7 +13,7 @@
     "instance"
   ],
   "requirements": [],
-  "downloadlink": "https://github.com/kafeijao/Kafe_CVR_Mods/releases/download/r84/Instances.dll",
+  "downloadlink": "https://github.com/kafeijao/Kafe_CVR_Mods/releases/download/r85/Instances.dll",
   "sourcelink": "https://github.com/kafeijao/Kafe_CVR_Mods/tree/master/Instances",
   "changelog": "- Fixed for 2026.4.0",
   "embedcolor": "16C60C"

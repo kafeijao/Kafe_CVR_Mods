@@ -303,10 +303,19 @@ public static class ModConfig
                     continue;
                 }
 
-                MelonLogger.Msg($"Extracting the {nativeDllName} to {dstPath}");
                 using Stream resourceStream = assembly.GetManifestResourceStream(nativeDllName);
-                using FileStream fileStream = File.Open(dstPath, FileMode.Create, FileAccess.Write);
-                resourceStream!.CopyTo(fileStream);
+                using var embeddedStream = new MemoryStream();
+                resourceStream!.CopyTo(embeddedStream);
+                byte[] embeddedBytes = embeddedStream.ToArray();
+
+                if (File.Exists(dstPath) && File.ReadAllBytes(dstPath).AsSpan().SequenceEqual(embeddedBytes))
+                {
+                    MelonLogger.Msg($"{nativeDllName} is already up to date, skipping");
+                    continue;
+                }
+
+                MelonLogger.Msg($"Extracting the {nativeDllName} to {dstPath}");
+                File.WriteAllBytes(dstPath, embeddedBytes);
             }
             catch (Exception ex)
             {

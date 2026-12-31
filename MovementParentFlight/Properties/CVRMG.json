@@ -2,7 +2,7 @@
   "_id": -1,
   "name": "MovementParentFlight",
   "modversion": "1.0.0",
-  "gameversion": "2026.4.0",
+  "gameversion": "2026.6.0",
   "loaderversion": "v0.7.3",
   "modtype": "Mod",
   "author": "kafeijao",
@@ -16,7 +16,7 @@
     "collider"
   ],
   "requirements": [],
-  "downloadlink": "https://github.com/kafeijao/Kafe_CVR_Mods/releases/download/r84/MovementParentFlight.dll",
+  "downloadlink": "https://github.com/kafeijao/Kafe_CVR_Mods/releases/download/r85/MovementParentFlight.dll",
   "sourcelink": "https://github.com/kafeijao/Kafe_CVR_Mods/tree/master/MovementParentFlight",
   "changelog": "- Initial Release",
   "embedcolor": "16C60C"

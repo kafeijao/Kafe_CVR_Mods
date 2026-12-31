@@ -60,7 +60,7 @@ public class OSCSpawnableModule : OSCModule
         // Execute actions on spawnable deletion
         _spawnableDeleted = spawnable => {
             // Send the delete event
-            Server.DispatchMessage(new OscMessage($"{ModulePrefix}/{nameof(SpawnableOperation.delete)}", GetGuid(spawnable), GetInstanceId(spawnable)));
+            Server.DispatchMessage(new OscMessage($"{ModulePrefix}/{nameof(SpawnableOperation.delete)}", spawnable.guid, GetInstanceId(spawnable)));
         };
 
         // Send spawnable availability change events
@@ -308,7 +308,7 @@ public class OSCSpawnableModule : OSCModule
             return false;
         }
 
-        _spawnableDeleteQueue.Enqueue(new SpawnableDeletePayload($"p+{spawnableGuid}~{spawnableInstanceId}"));
+        _spawnableDeleteQueue.Enqueue(new SpawnableDeletePayload(GetFullId(spawnableGuid, spawnableInstanceId)));
         return true;
     }
 
@@ -355,7 +355,7 @@ public class OSCSpawnableModule : OSCModule
             return false;
         }
 
-        var spawnableFullId = $"p+{spawnableGuid}~{spawnableInstanceId}";
+        var spawnableFullId = GetFullId(spawnableGuid, spawnableInstanceId);
         _spawnableParameterQueue.Enqueue(new SpawnableParameterPayload(spawnableFullId, spawnableParameterName, parsedFloat));
         return true;
     }
@@ -391,7 +391,7 @@ public class OSCSpawnableModule : OSCModule
         if (!TryParseVector3(oscArguments[2], oscArguments[3], oscArguments[4], out var posFloats)) return false;
         if (!TryParseVector3(oscArguments[5], oscArguments[6], oscArguments[7], out var rotFloats)) return false;
 
-        var spawnableFullId = $"p+{spawnableGuid}~{spawnableInstanceId}";
+        var spawnableFullId = GetFullId(spawnableGuid, spawnableInstanceId);
 
         var position = new Vector3(posFloats.Item1, posFloats.Item2, posFloats.Item3);
         var rotation = new Vector3(rotFloats.Item1, rotFloats.Item2, rotFloats.Item3);
@@ -439,7 +439,7 @@ public class OSCSpawnableModule : OSCModule
         if (!TryParseVector3(oscArguments[3], oscArguments[4], oscArguments[5], out var posFloats)) return false;
         if (!TryParseVector3(oscArguments[6], oscArguments[7], oscArguments[8], out var rotFloats)) return false;
 
-        var spawnableFullId = $"p+{spawnableGuid}~{spawnableInstanceId}";
+        var spawnableFullId = GetFullId(spawnableGuid, spawnableInstanceId);
 
         var position = new Vector3(posFloats.Item1, posFloats.Item2, posFloats.Item3);
         var rotation = new Vector3(rotFloats.Item1, rotFloats.Item2, rotFloats.Item3);
@@ -537,16 +537,23 @@ public class OSCSpawnableModule : OSCModule
 
     #region Helpers
 
-    private static string GetGuid(CVRSpawnable spawnable) {
-        // Spawnable instance id example: p+047576d5-e028-483a-9870-89e62f0ed3a4~FF00984F7C5A
-        // p+<spawnable_id>~<instance_id>
-        return spawnable.instanceId.Substring(3, 36);
-    }
-
+    /// <summary>
+    /// Gets the instance id we send over OSC, which is the part after the ~ for props spawned by the server
+    /// </summary>
     private static string GetInstanceId(CVRSpawnable spawnable) {
         // Spawnable instance id example: p+047576d5-e028-483a-9870-89e62f0ed3a4~FF00984F7C5A
         // p+<spawnable_id>~<instance_id>
-        return spawnable.instanceId.Substring(39);
+        // Local props have just a GUID with no ~ in it, so the whole id is kept
+        string fullId = spawnable.instanceId;
+        return fullId.Contains('~') ? fullId.Substring(fullId.IndexOf('~') + 1) : fullId;
+    }
+
+    /// <summary>
+    /// Builds the id the game knows a prop by, from the two ids we receive over OSC
+    /// </summary>
+    private static string GetFullId(string guid, string instanceId) {
+        // Local props have a GUID as their instance id, and the game knows them by just that
+        return Guid.TryParse(instanceId, out _) ? instanceId : $"p+{guid}~{instanceId}";
     }
 
     private static bool TryParseVector3(object x, object y, object z, out (float, float, float) result) {
@@ -580,8 +587,13 @@ public class OSCSpawnableModule : OSCModule
             instanceId = hexValue.ToString("X");
             return true;
         }
+        // Local props have a GUID as their instance id
+        if (possibleInstanceId is string possibleLocalId && Guid.TryParse(possibleLocalId, out var localId)) {
+            instanceId = localId.ToString("D");
+            return true;
+        }
         MelonLogger.Msg($"[Error] Attempted to set a prop parameter but the prop instance id is not a valid prop instance id. " +
-                        $"It needs to be an hexadecimal value with a length of 12 characters. " +
+                        $"It needs to be an hexadecimal value with a length of 12 characters, or a GUID for local props. " +
                         $"Provided prop instance id: {possibleInstanceId}");
         instanceId = null;
         return false;

@@ -1,7 +1,7 @@
 {
   "_id": 286,
   "name": "Captions",
-  "modversion": "1.0.1",
+  "modversion": "1.0.2",
   "gameversion": "2026.5.0",
   "loaderversion": "v0.7.3",
   "modtype": "Plugin",
@@ -18,8 +18,8 @@
     "text"
   ],
   "requirements": [],
-  "downloadlink": "https://github.com/kafeijao/Kafe_CVR_Mods/releases/download/r84/Captions.dll",
+  "downloadlink": "https://github.com/kafeijao/Kafe_CVR_Mods/releases/download/r85/Captions.dll",
   "sourcelink": "https://github.com/kafeijao/Kafe_CVR_Mods/tree/master/Captions",
-  "changelog": "- Fixed for 2026.5.0\n- Updated whisper.net to 1.9.6\n- Fixed captions for players on 44.1kHz audio devices",
+  "changelog": "- Prevent breaking when running 2 instances of the game",
   "embedcolor": "16C60C"
 }

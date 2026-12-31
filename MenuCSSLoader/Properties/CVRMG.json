@@ -2,7 +2,7 @@
   "_id": 235,
   "name": "MenuCSSLoader",
   "modversion": "1.1.2",
-  "gameversion": "2026.4.0",
+  "gameversion": "2026.6.0",
   "loaderversion": "v0.7.3",
   "modtype": "Mod",
   "author": "kafeijao & Jill The Something",
@@ -16,7 +16,7 @@
     "loader"
   ],
   "requirements": [],
-  "downloadlink": "https://github.com/kafeijao/Kafe_CVR_Mods/releases/download/r84/MenuCSSLoader.dll",
+  "downloadlink": "https://github.com/kafeijao/Kafe_CVR_Mods/releases/download/r85/MenuCSSLoader.dll",
   "sourcelink": "https://github.com/kafeijao/Kafe_CVR_Mods/tree/master/MenuCSSLoader",
   "changelog": "- Fixed for 2026.3.0 (GS2)",
   "embedcolor": "16C60C"

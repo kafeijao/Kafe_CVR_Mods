@@ -1,8 +1,8 @@
 {
   "_id": 79,
   "name": "OSC",
-  "modversion": "3.0.3",
-  "gameversion": "2026.4.0",
+  "modversion": "3.0.4",
+  "gameversion": "2026.6.0",
   "loaderversion": "v0.7.3",
   "modtype": "Mod",
   "author": "kafeijao",
@@ -13,8 +13,8 @@
     "tracking"
   ],
   "requirements": [],
-  "downloadlink": "https://github.com/kafeijao/Kafe_CVR_Mods/releases/download/r84/OSC.dll",
+  "downloadlink": "https://github.com/kafeijao/Kafe_CVR_Mods/releases/download/r85/OSC.dll",
   "sourcelink": "https://github.com/kafeijao/Kafe_CVR_Mods/tree/master/OSC",
-  "changelog": "- Fixed for 2026.4.0",
+  "changelog": "- Fixed for 2026.6.0",
   "embedcolor": "16C60C"
 }

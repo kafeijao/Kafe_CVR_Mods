@@ -2,7 +2,7 @@
   "_id": 169,
   "name": "RequestLib",
   "modversion": "1.0.3",
-  "gameversion": "2026.4.0",
+  "gameversion": "2026.6.0",
   "loaderversion": "v0.7.3",
   "modtype": "Mod",
   "author": "kafeijao",
@@ -12,7 +12,7 @@
     "lib"
   ],
   "requirements": [],
-  "downloadlink": "https://github.com/kafeijao/Kafe_CVR_Mods/releases/download/r84/RequestLib.dll",
+  "downloadlink": "https://github.com/kafeijao/Kafe_CVR_Mods/releases/download/r85/RequestLib.dll",
   "sourcelink": "https://github.com/kafeijao/Kafe_CVR_Mods/tree/master/RequestLib",
   "changelog": "- Fixed for 2026.3.0 (GS2)",
   "embedcolor": "16C60C"
